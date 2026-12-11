@@ -1,0 +1,28 @@
+name: .NET 10 API Tests CI
+on:
+  push:
+    branches:
+      - main
+env:
+  DOTNET_VERSION: "10.0.x"
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Restore NuGet dependencies
+        run: dotnet restore
+      - name: Build solution
+        run: dotnet build --no-restore --configuration Release
+      - name: Run NUnit tests
+        env:
+          FOODY_USERNAME: ${{ secrets.FOODY_USERNAME }}
+          FOODY_PASSWORD: ${{ secrets.FOODY_PASSWORD }}
+        run: dotnet test --no-build --configuration Release --verbosity normal
